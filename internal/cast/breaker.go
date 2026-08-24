@@ -26,6 +26,11 @@ func (b *TripBreaker) Fail() {
 }
 
 func (b *TripBreaker) Success() {
+	// OnRouteAck / 连铸成功分支：一次对账 ACK 成功即清零驻留 failure streak，
+	// 否则上一趟网关闪断留下的 tally 会跨线留着，下一趟闪断直接把 breaker 扣死。
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.failures = 0
 }
 
 func (b *TripBreaker) Open() bool {
